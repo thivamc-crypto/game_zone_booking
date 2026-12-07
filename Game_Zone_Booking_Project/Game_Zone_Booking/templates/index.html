@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Zone | Play Arcade Games</title>
+<style>
+:root{--bg:#090d19;--panel:#141c30;--panel2:#1b2740;--line:#293754;--purple:#8b5cf6;--cyan:#22d3ee;--text:#f8fafc;--muted:#a7b4ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#182444 0,#090d19 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{height:72px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;background:#0c1324eF;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}.logo span{color:var(--cyan)}
+header small{color:var(--muted)}.hero{text-align:center;padding:55px 16px 35px}.hero h1{font-size:clamp(32px,5vw,54px);margin:0 0 12px}.hero h1 span{color:var(--cyan)}.hero p{color:var(--muted);margin:0}
+.search{margin:25px auto 0;max-width:440px}.search input{width:100%;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:white;font-size:15px;outline:none}
+main{max-width:1250px;margin:auto;padding:10px 22px 55px}.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0}.section-head h2{margin:0}.section-head span{color:var(--muted);font-size:13px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:17px}
+.card{background:linear-gradient(145deg,var(--panel),#10182a);border:1px solid var(--line);border-radius:16px;padding:20px;min-height:190px;transition:.2s;display:flex;flex-direction:column;align-items:flex-start}
+.card:hover{transform:translateY(-5px);border-color:var(--purple);box-shadow:0 12px 30px #0005}.emoji{font-size:43px;margin-bottom:12px}.card h3{margin:0 0 7px;font-size:17px}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.4;flex:1}
+button{border:0;border-radius:9px;background:linear-gradient(100deg,var(--purple),#6366f1);color:white;padding:10px 15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(1.15)}.card button{margin-top:16px;width:100%}
+#playPanel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:15px 0 30px;text-align:center}
+#playPanel h2{margin:0 0 18px;color:#c4b5fd}#gameArea{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px}
+#gameArea input{padding:11px;border:1px solid var(--line);border-radius:8px;background:#0a1120;color:white;max-width:90%;font-size:16px}
+#gameArea canvas{max-width:100%;background:#070b14;border:1px solid var(--line);border-radius:10px;touch-action:none}
+#status{color:var(--cyan);font-weight:bold;min-height:22px;margin:8px}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.secondary{background:#34435f}
+.grid3{display:grid;grid-template-columns:repeat(3,75px);gap:7px}.cell{height:75px;font-size:25px}.memory{display:grid;grid-template-columns:repeat(4,62px);gap:7px}.memory button{height:62px;font-size:23px;padding:0}
+.moles{display:grid;grid-template-columns:repeat(3,75px);gap:8px}.moles button{height:68px;font-size:27px;background:#34435f}
+.lights{display:grid;grid-template-columns:repeat(5,43px);gap:5px}.lights button{height:43px;padding:0;background:#eab308}.lights button.off{background:#34435f}
+footer{text-align:center;padding:25px;color:var(--muted);border-top:1px solid var(--line);font-size:13px}
+@media(max-width:600px){header{padding:0 16px}.hero{padding-top:38px}main{padding:5px 14px 35px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px;min-height:180px}.emoji{font-size:36px}}
+
+/* Booking interface */
+.booking-toolbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 20px}
+.booking-modal{display:none;position:fixed;inset:0;background:#020617d9;z-index:20;align-items:center;justify-content:center;padding:16px}
+.booking-box{width:min(460px,100%);background:#141c30;border:1px solid #475569;border-radius:18px;padding:24px;text-align:left;box-shadow:0 20px 70px #0009}
+.booking-box h2{margin:0 0 8px}.booking-box p{color:#a7b4ca;font-size:13px}
+.booking-box label{display:block;margin:13px 0 6px;font-size:13px;color:#cbd5e1}
+.booking-box input,.booking-box select{width:100%;padding:12px;border-radius:8px;background:#0a1120;border:1px solid #34435f;color:white}
+.booking-actions{display:flex;gap:10px;margin-top:18px}.booking-actions button{flex:1}
+.booking-list{max-width:850px;margin:0 auto 28px;background:#141c30;border:1px solid #293754;border-radius:14px;padding:18px;display:none}
+.booking-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #293754;text-align:left}
+.booking-item:last-child{border:0}.booking-item small{display:block;color:#a7b4ca;margin-top:5px}
+.card .book-label{display:inline-block;margin-top:10px;font-size:11px;color:#67e8f9}
+#bookingMessage{min-height:20px;color:#67e8f9;margin-top:10px;font-size:13px}
+
+</style>
+</head>
+<body>
+<header><div class="logo">GAME <span>ZONE</span></div><small>20 browser games · Free to play</small></header>
+<section class="hero">
+<h1>WELCOME TO <span>GAME ZONE</span></h1>
+<p>Pick a game, beat your best score and have fun.</p>
+<div class="search"><input id="search" type="search" placeholder="Search games..." oninput="renderGames()"></div>
+</section>
+<main>
+
+<div class="booking-toolbar">
+  <button onclick="showMyBookings()">📅 My Bookings</button>
+</div>
+<section id="myBookings" class="booking-list">
+  <div class="section-head"><h2>My Bookings</h2><button class="secondary" onclick="hideMyBookings()">Close</button></div>
+  <div id="bookingItems"></div>
+</section>
+<div id="bookingModal" class="booking-modal">
+  <div class="booking-box">
+    <h2>Book a Game Session</h2>
+    <p id="bookingGameName">Choose your date and time before playing.</p>
+    <label for="playerName">Player name</label>
+    <input id="playerName" maxlength="80" placeholder="Enter your name">
+    <label for="bookingDate">Booking date</label>
+    <input id="bookingDate" type="date">
+    <label for="bookingTime">Available start time</label>
+    <select id="bookingTime">
+      <option value="09:00">09:00 AM</option><option value="10:00">10:00 AM</option>
+      <option value="11:00">11:00 AM</option><option value="12:00">12:00 PM</option>
+      <option value="13:00">01:00 PM</option><option value="14:00">02:00 PM</option>
+      <option value="15:00">03:00 PM</option><option value="16:00">04:00 PM</option>
+      <option value="17:00">05:00 PM</option><option value="18:00">06:00 PM</option>
+      <option value="19:00">07:00 PM</option><option value="20:00">08:00 PM</option>
+    </select>
+    <label for="bookingDuration">Session duration</label>
+    <select id="bookingDuration"><option value="1">1 hour</option><option value="2">2 hours</option></select>
+    <div id="bookingMessage"></div>
+    <div class="booking-actions">
+      <button class="secondary" onclick="closeBooking()">Cancel</button>
+      <button onclick="submitBooking()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<section id="playPanel">
+<h2 id="gameTitle">Game</h2><div id="gameArea"></div><div id="status">Ready to play</div>
+<div class="actions"><button onclick="restartGame()">Restart</button><button class="secondary" onclick="backToGames()">Back to Game Zone</button></div>
+</section>
+<div class="section-head"><h2>🎮 All Games</h2><span id="gameCount">20 games</span></div>
+<div class="games" id="games"></div>
+</main>
+<footer>GAME ZONE · Have fun and play responsibly</footer>
+<script>
+const catalog=[
+["Snake","🐍","Eat food and grow"],["Tic Tac Toe","⭕","Play against the computer"],["Rock Paper Scissors","✊","Beat the computer"],["Number Guess","🔢","Find the hidden number"],["Memory Match","🧠","Match all card pairs"],["Ping Pong","🏓","Keep the ball in play"],["Breakout","🧱","Break every brick"],["Whack-a-Mole","🐹","Hit as many moles as you can"],["Reaction Test","⚡","Test your reaction speed"],["Typing Speed","⌨️","Type the displayed word"],["Hangman","🎯","Guess the hidden word"],["Math Challenge","➗","Solve the sum"],["Color Match","🎨","Choose the displayed color"],["Coin Flip","🪙","Flip a coin"],["Dice Roller","🎲","Roll a six-sided die"],["Click Challenge","👆","Click as fast as possible"],["Lights Out","💡","Turn off every light"],["Quiz","❓","Answer five questions"],["Dodge","🚀","Avoid falling blocks"],["Car Racing","🏎️","Avoid traffic"]
+];
+const $=id=>document.getElementById(id), area=$("gameArea");
+let active=-1,interval=null,raf=null,timeout=null,keydown=null,cleanup=null;
+function status(t){$("status").textContent=t}
+function stopGame(){clearInterval(interval);clearTimeout(timeout);cancelAnimationFrame(raf);if(keydown)document.removeEventListener("keydown",keydown);if(cleanup)cleanup();interval=raf=timeout=keydown=cleanup=null}
+
+let selectedGameIndex = null;
+let confirmedBookingForGame = null;
+let currentBookings = [];
+
+function csrfToken(){
+ const match=document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+ return match ? decodeURIComponent(match[1]) : "";
+}
+function openBooking(i){
+ selectedGameIndex=i;
+ $("bookingGameName").textContent="Game: "+catalog[i][0]+" · A confirmed time slot is required before playing.";
+ $("bookingDate").min=new Date().toLocaleDateString("en-CA");
+ $("bookingDate").value=new Date().toLocaleDateString("en-CA");
+ $("bookingMessage").textContent="";
+ $("bookingModal").style.display="flex";
+}
+function closeBooking(){$("bookingModal").style.display="none"}
+async function submitBooking(){
+ const player=$("playerName").value.trim(),date=$("bookingDate").value,time=$("bookingTime").value,duration=Number($("bookingDuration").value);
+ if(!player){$("bookingMessage").textContent="Please enter your player name.";return}
+ if(!date){$("bookingMessage").textContent="Please choose a booking date.";return}
+ $("bookingMessage").textContent="Checking slot and confirming...";
+ try{
+  const response=await fetch("/api/bookings/create/",{
+   method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":csrfToken()},
+   body:JSON.stringify({game_name:catalog[selectedGameIndex][0],player_name:player,booking_date:date,start_time:time,duration_hours:duration})
+  });
+  const data=await response.json();
+  if(!response.ok){$("bookingMessage").textContent=data.error||"Could not create booking.";return}
+  confirmedBookingForGame=data.booking;
+  closeBooking();
+  showMyBookings();
+  alert("Booking confirmed! You can now start your booked game.");
+  $("playPanel").style.display="block";
+  $("games").style.display="none";
+  $("gameTitle").textContent=catalog[selectedGameIndex][0];
+  area.innerHTML="";
+  status("Booking confirmed · "+date+" at "+time+". Enjoy your game!");
+  startGame(selectedGameIndex);
+  window.scrollTo({top:0,behavior:"smooth"});
+ }catch(e){$("bookingMessage").textContent="Server connection error. Make sure Django is running."}
+}
+async function showMyBookings(){
+ $("myBookings").style.display="block";$("bookingItems").textContent="Loading bookings...";
+ try{
+  const r=await fetch("/api/bookings/");
+  const data=await r.json();currentBookings=data.bookings||[];
+  const box=$("bookingItems");box.innerHTML="";
+  if(!currentBookings.length){box.textContent="No bookings yet. Book a game to see it here.";return}
+  currentBookings.forEach(b=>{
+   const row=document.createElement("div");row.className="booking-item";
+   const info=document.createElement("div");
+   const title=document.createElement("strong");title.textContent=b.game_name+" · "+b.player_name;
+   const detail=document.createElement("small");detail.textContent=b.booking_date+" · "+b.start_time+" · "+b.duration_hours+" hour(s) · "+b.status;
+   info.append(title,detail);row.appendChild(info);
+   if(b.status==="CONFIRMED"){
+    const cancel=document.createElement("button");cancel.className="secondary";cancel.textContent="Cancel";
+    cancel.onclick=()=>cancelBooking(b.id);row.appendChild(cancel);
+   }
+   box.appendChild(row);
+  });
+ }catch(e){$("bookingItems").textContent="Could not load bookings."}
+}
+async function cancelBooking(id){
+ if(!confirm("Cancel this booking?"))return;
+ const r=await fetch("/api/bookings/"+id+"/cancel/",{method:"POST",headers:{"X-CSRFToken":csrfToken()}});
+ const d=await r.json();if(!r.ok){alert(d.error||"Could not cancel booking");return}
+ showMyBookings();
+}
+function hideMyBookings(){$("myBookings").style.display="none"}
+
+function renderGames(){
+ let q=$("search").value.toLowerCase();$("games").innerHTML="";
+ catalog.forEach((g,i)=>{if(!g.join(" ").toLowerCase().includes(q))return;
+ let card=document.createElement("article");card.className="card";
+ card.innerHTML=`<div class="emoji">${g[1]}</div><h3>${g[0]}</h3><p>${g[2]}</p><button>PLAY NOW</button>`;
+ card.querySelector("button").textContent = "BOOK TO PLAY";
+ card.querySelector("button").onclick=()=>openBooking(i);
+ const tag=document.createElement("span");tag.className="book-label";tag.textContent="Booking required before play";card.appendChild(tag);
+ $("games").appendChild(card);
+ });$("gameCount").textContent=$("games").children.length+" games";
+}
+function openGame(i){stopGame();active=i;$("playPanel").style.display="block";$("games").style.display="none";$("gameTitle").textContent=catalog[i][0];area.innerHTML="";status("Game started");startGame(i);window.scrollTo({top:0,behavior:"smooth"})}
+function backToGames(){stopGame();active=-1;$("playPanel").style.display="none";$("games").style.display="grid";renderGames()}
+function restartGame(){if(active>=0)openGame(active)}
+function button(label,fn){let b=document.createElement("button");b.textContent=label;b.onclick=fn;area.appendChild(b);return b}
+function input(placeholder="Enter your answer"){let x=document.createElement("input");x.placeholder=placeholder;area.appendChild(x);return x}
+function canvas(w=400,h=300){let c=document.createElement("canvas");c.width=w;c.height=h;area.appendChild(c);return c.getContext("2d")}
+function startGame(i){[
+snake,tictactoe,rps,numberGuess,memory,pingpong,breakout,mole,reaction,typing,hangman,math,color,coin,dice,clicker,lights,quiz,dodge,racing
+][i]()}
+function snake(){let c=canvas(),s=[{x:8,y:7}],d={x:1,y:0},food={x:13,y:7},score=0,dead=false;
+keydown=e=>{let k=e.key;if(k==="ArrowUp"&&d.y!==1)d={x:0,y:-1};if(k==="ArrowDown"&&d.y!==-1)d={x:0,y:1};if(k==="ArrowLeft"&&d.x!==1)d={x:-1,y:0};if(k==="ArrowRight"&&d.x!==-1)d={x:1,y:0}};document.addEventListener("keydown",keydown);
+function draw(){let x=c.canvas.getContext("2d");x.fillStyle="#070b14";x.fillRect(0,0,400,300);x.fillStyle="#ef4444";x.fillRect(food.x*20,food.y*20,18,18);x.fillStyle="#4ade80";s.forEach(p=>x.fillRect(p.x*20,p.y*20,18,18))}
+interval=setInterval(()=>{let h={x:s[0].x+d.x,y:s[0].y+d.y};if(h.x<0||h.x>=20||h.y<0||h.y>=15||s.some(p=>p.x===h.x&&p.y===h.y)){stopGame();status("Game over · Score: "+score);return}s.unshift(h);if(h.x===food.x&&h.y===food.y){score++;food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*15)};status("Score: "+score)}else s.pop();draw()},120);draw()}
+function tictactoe(){let b=Array(9).fill(""),turn=true;let wrap=document.createElement("div");wrap.className="grid3";area.appendChild(wrap);function winner(){for(let a of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[a[0]]&&b[a[0]]===b[a[1]]&&b[a[1]]===b[a[2]])return b[a[0]];return null}function draw(){wrap.innerHTML="";b.forEach((v,i)=>{let x=document.createElement("button");x.className="cell";x.textContent=v||" ";x.onclick=()=>{if(b[i]||winner()||!turn)return;b[i]="X";if(winner()){draw();status("You win!");return}if(b.every(Boolean)){draw();status("Draw!");return}turn=false;let empty=b.map((v,j)=>v?null:j).filter(v=>v!==null);b[empty[Math.floor(Math.random()*empty.length)]]="O";turn=true;draw();if(winner())status("Computer wins");else if(b.every(Boolean))status("Draw")};wrap.appendChild(x)})}draw()}
+function rps(){["Rock ✊","Paper ✋","Scissors ✌️"].forEach((v,i)=>button(v,()=>{let n=Math.floor(Math.random()*3),r=i===n?"Draw":(i-n+3)%3===1?"You win!":"Computer wins!";status("Computer: "+["Rock","Paper","Scissors"][n]+" · "+r)}))}
+function numberGuess(){let n=1+Math.floor(Math.random()*100),x=input("Number from 1 to 100");button("GUESS",()=>{let v=Number(x.value);if(!Number.isInteger(v)||v<1||v>100){status("Enter a whole number from 1 to 100");return}status(v===n?"Correct! Start a new game to replay.":v<n?"Too low — try higher":"Too high — try lower")})}
+function memory(){let vals=["🍎","🍌","🍇","🍒","🍉","🍋","🥝","🍍"].flatMap(x=>[x,x]).sort(()=>Math.random()-.5),wrap=document.createElement("div");wrap.className="memory";area.appendChild(wrap);let first=null,lock=false,found=0;vals.forEach(v=>{let b=document.createElement("button");b.textContent="?";b.onclick=()=>{if(lock||b.dataset.done||b===first)return;b.textContent=v;if(!first){first=b;return}lock=true;if(first.textContent===v){first.dataset.done=b.dataset.done="1";first=null;lock=false;found+=2;if(found===16)status("You matched every pair!")}else{let old=first;first=null;timeout=setTimeout(()=>{old.textContent=b.textContent="?";lock=false},650)}};wrap.appendChild(b)})}
+function pingpong(){let c=canvas(),x=200,y=150,dx=3,dy=2.5,p=110,bot=110,score=0;let ctx=c.canvas.getContext("2d");c.canvas.addEventListener("mousemove",e=>{let r=c.canvas.getBoundingClientRect();p=(e.clientY-r.top)*300/r.height-45});c.canvas.addEventListener("touchmove",e=>{e.preventDefault();let r=c.canvas.getBoundingClientRect();p=(e.touches[0].clientY-r.top)*300/r.height-45},{passive:false});function loop(){ctx.fillStyle="#070b14";ctx.fillRect(0,0,400,300);ctx.fillStyle="white";ctx.fillRect(10,Math.max(0,Math.min(210,p)),8,90);ctx.fillRect(382,bot,8,90);ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();x+=dx;y+=dy;bot+=(y-45-bot)*.055;if(y<8||y>292)dy=-dy;if(x<25&&y>p&&y<p+90){dx=Math.abs(dx);score++}if(x>375&&y>bot&&y<bot+90)dx=-Math.abs(dx);if(x<0||x>400){stopGame();status("Point scored · Your hits: "+score);return}raf=requestAnimationFrame(loop)}loop()}
+function breakout(){let c=canvas(),ctx=c.canvas.getContext("2d"),x=200,y=240,dx=3,dy=-3,p=155,blocks=[];for(let r=0;r<4;r++)for(let j=0;j<8;j++)blocks.push({x:j*49+5,y:r*23+15,on:true});c.canvas.addEventListener("mousemove",e=>{let r=c.canvas.getBoundingClientRect();p=(e.clientX-r.left)*400/r.width-45});function loop(){ctx.fillStyle="#070b14";ctx.fillRect(0,0,400,300);ctx.fillStyle="#8b5cf6";blocks.forEach(b=>{if(b.on)ctx.fillRect(b.x,b.y,43,15)});ctx.fillStyle="white";ctx.fillRect(Math.max(0,Math.min(310,p)),280,90,9);ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();x+=dx;y+=dy;if(x<7||x>393)dx=-dx;if(y<7)dy=-dy;if(y>270&&x>p&&x<p+90)dy=-Math.abs(dy);blocks.forEach(b=>{if(b.on&&x>b.x&&x<b.x+43&&y>b.y&&y<b.y+15){b.on=false;dy=-dy}});if(y>300){stopGame();status("Game over");return}if(blocks.every(b=>!b.on)){stopGame();status("You cleared every brick!");return}raf=requestAnimationFrame(loop)}loop()}
+function mole(){let wrap=document.createElement("div");wrap.className="moles";area.appendChild(wrap);let score=0,remaining=20,active=0,buttons=[];for(let i=0;i<9;i++){let b=document.createElement("button");b.textContent="🕳️";b.onclick=()=>{if(i===active){score++;status("Score: "+score+" · Time: "+remaining)}};wrap.appendChild(b);buttons.push(b)}function move(){active=Math.floor(Math.random()*9);buttons.forEach((b,i)=>b.textContent=i===active?"🐹":"🕳️")}move();interval=setInterval(()=>{remaining--;move();status("Score: "+score+" · Time: "+remaining);if(remaining<=0){clearInterval(interval);status("Finished! Final score: "+score)}},1000)}
+function reaction(){let b=button("START TEST",()=>{b.disabled=true;b.textContent="Wait for green...";let delay=1000+Math.random()*3000;timeout=setTimeout(()=>{let start=performance.now();b.disabled=false;b.textContent="CLICK NOW!";b.style.background="#16a34a";b.onclick=()=>{status("Reaction time: "+Math.round(performance.now()-start)+" ms");b.disabled=true}},delay)});status("Click start, then click again when green")}
+function typing(){let words=["javascript","computer","development","statistics","programming","keyboard"],word=words[Math.floor(Math.random()*words.length)],start=performance.now();let h=document.createElement("h2");h.textContent=word;area.appendChild(h);let x=input("Type the word exactly");button("CHECK",()=>status(x.value===word?"Correct · "+((performance.now()-start)/1000).toFixed(2)+" seconds":"Not quite — try again"))}
+function hangman(){let words=["javascript","computer","elephant","football","developer"],word=words[Math.floor(Math.random()*words.length)],used=[],wrong=0,display=document.createElement("h2"),wrap=document.createElement("div");area.append(display,wrap);function draw(){display.textContent=word.split("").map(c=>used.includes(c)?c:"_").join(" ");wrap.innerHTML="";"abcdefghijklmnopqrstuvwxyz".split("").forEach(ch=>{let b=document.createElement("button");b.textContent=ch;b.style.margin="3px";b.disabled=used.includes(ch)||wrong>=6;b.onclick=()=>{used.push(ch);if(!word.includes(ch))wrong++;draw();if(word.split("").every(c=>used.includes(c)))status("You won!");else if(wrong>=6)status("Game over · Word: "+word);else status("Incorrect guesses: "+wrong+"/6")};wrap.appendChild(b)})}draw()}
+function math(){let a,b,answer,score=0;let h=document.createElement("h2");area.appendChild(h);let x=input("Answer");let submit=button("SUBMIT",check);function next(){a=1+Math.floor(Math.random()*30);b=1+Math.floor(Math.random()*30);answer=a+b;h.textContent=a+" + "+b+" = ?";x.value=""}function check(){if(Number(x.value)===answer){score++;status("Correct · Score: "+score);next()}else status("Try again")}next()}
+function color(){let names=["RED","BLUE","GREEN","YELLOW","PURPLE"],css={RED:"#ef4444",BLUE:"#3b82f6",GREEN:"#22c55e",YELLOW:"#eab308",PURPLE:"#a855f7"};function next(){let word=names[Math.floor(Math.random()*5)],shown=names[Math.floor(Math.random()*5)],h=document.createElement("h2");h.textContent=word;h.style.color=css[shown];area.innerHTML="";area.append(h);let p=document.createElement("p");p.textContent="Choose the font color";area.appendChild(p);names.forEach(n=>button(n,()=>{if(n===shown){status("Correct!");next()}else status("Try again")}))}next()}
+function coin(){button("FLIP COIN 🪙",()=>status(Math.random()<.5?"HEADS":"TAILS"))}
+function dice(){let h=document.createElement("div");h.style.fontSize="70px";h.textContent="🎲";area.appendChild(h);button("ROLL DICE",()=>{let n=1+Math.floor(Math.random()*6);h.textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][n-1];status("You rolled "+n)})}
+function clicker(){let score=0,left=10,b=button("CLICK ME!",()=>{if(left>0){score++;status("Clicks: "+score+" · Time: "+left)}});b.style.padding="25px 45px";interval=setInterval(()=>{left--;status("Clicks: "+score+" · Time: "+left);if(left<=0){clearInterval(interval);b.disabled=true;status("Time's up · Score: "+score)}},1000)}
+function lights(){let cells=Array.from({length:25},()=>Math.random()<.5),wrap=document.createElement("div");wrap.className="lights";area.appendChild(wrap);function draw(){wrap.innerHTML="";cells.forEach((v,i)=>{let b=document.createElement("button");if(!v)b.className="off";b.onclick=()=>{[i,i-5,i+5,i%5?i-1:-1,i%5<4?i+1:-1].forEach(j=>{if(j>=0&&j<25)cells[j]=!cells[j]});draw();if(cells.every(v=>!v))status("Puzzle solved!")};wrap.appendChild(b)})}draw()}
+function quiz(){let qs=[["Capital of India?","Delhi"],["Days in a week?","7"],["Red Planet?","Mars"],["5 × 5?","25"],["Language used in browser?","JavaScript"]],i=0,score=0;function next(){area.innerHTML="";if(i===qs.length){let h=document.createElement("h2");h.textContent="Quiz complete!";area.appendChild(h);status("Your score: "+score+"/5");return}let h=document.createElement("h3");h.textContent=(i+1)+". "+qs[i][0];area.appendChild(h);let x=input("Your answer");button("SUBMIT",()=>{if(x.value.trim().toLowerCase()===qs[i][1].toLowerCase())score++;i++;next()})}next()}
+function dodge(){let c=canvas(),ctx=c.canvas.getContext("2d"),px=180,obs=[],score=0;keydown=e=>{if(e.key==="ArrowLeft")px-=22;if(e.key==="ArrowRight")px+=22;px=Math.max(0,Math.min(370,px))};document.addEventListener("keydown",keydown);c.canvas.addEventListener("touchmove",e=>{let r=c.canvas.getBoundingClientRect();px=(e.touches[0].clientX-r.left)*400/r.width-15},{passive:true});function loop(){ctx.fillStyle="#070b14";ctx.fillRect(0,0,400,300);if(Math.random()<.035)obs.push({x:Math.random()*370,y:-25});ctx.fillStyle="#ef4444";obs.forEach(o=>{o.y+=3;ctx.fillRect(o.x,o.y,25,25)});obs=obs.filter(o=>o.y<310);ctx.fillStyle="#22d3ee";ctx.fillRect(px,265,30,25);if(obs.some(o=>o.y>245&&o.y<290&&o.x<px+30&&o.x+25>px)){stopGame();status("Game over · Score: "+score);return}score++;status("Score: "+score);raf=requestAnimationFrame(loop)}loop()}
+function racing(){let c=canvas(400,400),ctx=c.canvas.getContext("2d"),px=177,traffic=[],score=0;keydown=e=>{if(e.key==="ArrowLeft")px-=30;if(e.key==="ArrowRight")px+=30;px=Math.max(65,Math.min(290,px))};document.addEventListener("keydown",keydown);c.canvas.addEventListener("touchmove",e=>{let r=c.canvas.getBoundingClientRect();px=(e.touches[0].clientX-r.left)*400/r.width-22},{passive:true});function loop(){ctx.fillStyle="#303744";ctx.fillRect(50,0,300,400);ctx.fillStyle="white";for(let y=0;y<400;y+=80)ctx.fillRect(196,y,8,42);if(Math.random()<.025)traffic.push({x:[85,177,270][Math.floor(Math.random()*3)],y:-70});ctx.fillStyle="#ef4444";traffic.forEach(t=>{t.y+=4;ctx.fillRect(t.x,t.y,45,65)});traffic=traffic.filter(t=>t.y<410);ctx.fillStyle="#22d3ee";ctx.fillRect(px,320,45,65);if(traffic.some(t=>t.y>275&&t.y<385&&Math.abs(t.x-px)<40)){stopGame();status("Crash · Score: "+score);return}score++;status("Distance: "+score);raf=requestAnimationFrame(loop)}loop()}
+renderGames();
+</script>
+</body>
+</html>
